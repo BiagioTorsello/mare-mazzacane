@@ -1,0 +1,39 @@
+name: Aggiorna storico mare
+
+on:
+  schedule:
+    # UTC. 06:00, 12:00, 18:00 UTC = 07:00, 13:00, 19:00 in Italia (ora solare)
+    - cron: "0 6,12,18 * * *"
+  workflow_dispatch:        # pulsante "Run workflow" per una prova manuale
+
+permissions:
+  contents: write           # serve per fare commit su data/history.json
+
+concurrency:
+  group: aggiorna-storico-mare
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Scarica i dati e aggiorna lo storico
+        run: python scripts/fetch_marine.py
+
+      - name: Commit se qualcosa è cambiato
+        run: |
+          git config user.name  "mare-bot"
+          git config user.email "mare-bot@users.noreply.github.com"
+          git add data/history.json
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica da committare."
+          else
+            git commit -m "Storico mare $(date -u +%Y-%m-%d)"
+            git push
+          fi

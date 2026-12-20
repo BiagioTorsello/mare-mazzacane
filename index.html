@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mare di Scalamasciu · Mazzacane (Corsano, LE)</title>
+<meta name="description" content="Condizioni del mare a Mazzacane / Scalamasciu (Corsano, LE): onde, vento, alba-tramonto, fasi lunari, storico giornaliero." />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<style>
+  :root{
+    --bg:#071018; --card:#0e1c28; --line:#1d3446; --txt:#e6f0f7;
+    --muted:#8aa6bb; --acc:#3fb6d8; --acc2:#7ad6a8; --warn:#f0b24a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+  .wrap{max-width:900px;margin:0 auto;padding:16px}
+  header h1{font-size:1.35rem;margin:0 0 2px}
+  header p{margin:0;color:var(--muted);font-size:.85rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.02em}
+  .big{font-size:3.2rem;font-weight:700;line-height:1}
+  .big small{font-size:1rem;font-weight:400;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:14px}
+  .kv{background:#0a1520;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .kv .k{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .kv .v{font-size:1.12rem;font-weight:600}
+  svg#waveviz{width:100%;height:auto;display:block;margin-top:10px;background:#08131d;border-radius:12px}
+  .chartbox{position:relative;height:260px;margin-top:10px}
+  canvas{width:100%!important}
+  .note{font-size:.83rem;color:var(--muted)}
+  .gloss dt{font-weight:600;margin-top:10px}
+  .gloss dd{margin:0;color:var(--muted);font-size:.9rem}
+  .banner{border-color:var(--warn);background:#1c1708}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row .kv{flex:1 1 120px}
+  a{color:var(--acc)}
+  footer{color:var(--muted);font-size:.78rem;padding:10px 0 40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Mare di Scalamasciu — Mazzacane</h1>
+  <p>Corsano (LE) · modello Open-Meteo · aggiornato <span id="updated">…</span></p>
+</header>
+
+<!-- ============ CONDIZIONI ATTUALI ============ -->
+<section class="card">
+  <h2>Condizioni attuali</h2>
+  <div class="big"><span id="wave-h">—</span><small> m</small></div>
+  <div class="note" id="sea-state">…</div>
+  <div class="grid" id="metrics"></div>
+
+  <svg id="waveviz" viewBox="0 0 360 220" role="img"
+       aria-label="Confronto tra altezza d'onda e una persona di 1,75 m"></svg>
+  <p class="note" id="wave-explain"></p>
+</section>
+
+<!-- ============ PREVISIONE ============ -->
+<section class="card">
+  <h2>Previsione prossimi giorni</h2>
+  <div class="chartbox"><canvas id="chartForecast"></canvas></div>
+  <p class="note">Onde = altezza significativa (m). Vento = velocità media a 10 m (nodi).</p>
+</section>
+
+<!-- ============ STORICO ============ -->
+<section class="card">
+  <h2>Storico archiviato</h2>
+  <div class="chartbox"><canvas id="chartHistory"></canvas></div>
+  <p class="note" id="hist-note">Storico non ancora disponibile.</p>
+  <p class="note">Valori massimi giornalieri registrati dal modello. Le boe non ci sono: è
+  <em>storico archiviato da modello</em>, non una misura strumentale.</p>
+</section>
+
+<!-- ============ ASTRONOMIA ============ -->
+<section class="card">
+  <h2>Luce e luna</h2>
+  <div class="row" id="astro"></div>
+</section>
+
+<!-- ============ MAREE ============ -->
+<section class="card">
+  <h2>Maree</h2>
+  <p class="note">
+    Il Mediterraneo è un mare a escursione ridotta: qui le differenze di livello tra alta e
+    bassa marea sono dell'ordine di poche decine di centimetri. Open-Meteo <strong>non</strong> fornisce
+    previsioni di marea, e questo sito non ne inventa: per i valori esatti servono le tavole di marea
+    ufficiali (Istituto Idrografico della Marina / ISPRA) o un servizio dedicato.
+    Per l'uso in mare (onde, vento, periodi) quello che conta è già sopra.
+  </p>
+</section>
+
+<!-- ============ GLOSSARIO ============ -->
+<section class="card">
+  <h2>Che cosa significano i numeri</h2>
+  <dl class="gloss">
+    <dt>Altezza significativa (Hs)</dt>
+    <dd>Media del terzo delle onde più alte di un periodo. Non è l'onda più grande: una singola
+        onda può essere 1,5–2 volte più alta. È il numero di riferimento standard.</dd>
+    <dt>Periodo (s)</dt>
+    <dd>Tempo tra due creste consecutive. Periodi lunghi (10 s+) = onda lunga e potente,
+        anche se l'altezza sembra modesta; periodi corti (3–5 s) = onda di vento, più localizzata.</dd>
+    <dt>Direzione dell'onda</dt>
+    <dd>Da dove arrivano le onde. Su una costa rivolta a est come questa, un'onda da S/SSW
+        arriva girando attorno a Capo di Leuca e tende a essere più parallela alla costa di
+        quanto ci si aspetti guardando il numero al largo.</dd>
+    <dt>Swell</dt>
+    <dd>Onda lunga generata da un vento lontano, che arriva ordinata e con periodo alto.</dd>
+    <dt>Onda di vento (wind wave)</dt>
+    <dd>Onda generata dal vento locale: disordinata, periodo corto.</dd>
+    <dt>Fetch</dt>
+    <dd>Il tratto di mare libero che il vento ha alle spalle. Più è lungo nella direzione giusta,
+        più l'onda cresce.</dd>
+    <dt>Vento e raffiche</dt>
+    <dd>Velocità media e picco improvviso. In costa le raffiche tra gli scogli possono superare
+        il valore del modello, che lavora su celle larghe.</dd>
+    <dt>Stato del mare</dt>
+    <dd>Etiquetta descrittiva ricavata dall'altezza significativa (calmo → poco mosso → mosso → molto mosso).</dd>
+  </dl>
+</section>
+
+<section class="card banner">
+  <h2>Sicurezza</h2>
+  <p class="note">
+    I dati sono stime di un modello a griglia: correnti, fondale, onde che rifrangono sui
+    capi rocciosi e raffiche locali non sono rappresentati. Usa questi numeri per capire il
+    contesto, non come autorizzazione a entrare in acqua. In caso di dubbio, non entrare.
+  </p>
+</section>
+
+<footer>
+  Dati: Open-Meteo (Marine + Weather API, licenza CC BY 4.0). Punto di campionamento:
+  <span id="coords"></span>. Il valore arriva dalla cella di griglia del modello più vicina,
+  che può trovarsi alcuni chilometri al largo: è una stima del mare aperto, non della caletta.
+  Progetto amatoriale, nessuna garanzia di accuratezza.
+</footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===== CONFIG =====
+     Punto scelto sulla mappa: davanti a Saline Mazzacane e Funnuvojere,
+     ~300-400 m dalla costa, in acqua.
+     Nota: il modello risponde dalla cella di griglia più vicina (circa 39.875 N, 18.458 E,
+     alcuni km al largo) — è normale, la griglia marina è larga qualche chilometro.       */
+  const CFG = { lat: 39.889038, lon: 18.398978, tz: "Europe/Rome", days: 7 };
+
+  const $ = s => document.querySelector(s);
+  const num = (v,d=1) => (v===null||v===undefined||Number.isNaN(Number(v))) ? "—"
+      : Number(v).toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+  const COMPASS = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
+  const dirName = d => (d===null||d===undefined) ? "—"
+      : COMPASS[Math.round((((d%360)+360)%360)/22.5)%16];
+  const arrow = d => (d===null||d===undefined) ? "" :
+      '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="transform:rotate(' +
+      ((((d%360)+360)%360)+180) + 'deg);vertical-align:-2px"><path d="M12 2 18 21 12 17 6 21Z" fill="#3fb6d8"/></svg>';
+
+  function seaState(h){
+    if(h===null||h===undefined) return "dato non disponibile";
+    if(h<0.1)  return "mare calmo";
+    if(h<0.5)  return "mare quasi calmo";
+    if(h<1.25) return "mare poco mosso";
+    if(h<2.5)  return "mare mosso";
+    if(h<4)    return "mare molto mosso";
+    return "mare agitato";
+  }
+  function beaufort(kn){
+    if(kn===null||kn===undefined) return "";
+    const t=[1,4,7,11,17,22,28,34,41,48,56,64];
+    const n=["calma","bava di vento","brezza leggera","brezza tesa","vento moderato","vento teso",
+             "vento fresco","vento forte","burrasca moderata","burrasca forte","burrasca","tempesta"];
+    let i=0; while(i<t.length && kn>=t[i]) i++;
+    return n[i] || n[n.length-1];
+  }
+
+  const api = (base, params) => base + "?" + new URLSearchParams(params).toString();
+
+  const MARINE_URL = () => api("https://marine-api.open-meteo.com/v1/marine", {
+    latitude: CFG.lat, longitude: CFG.lon, timezone: CFG.tz,
+    forecast_days: CFG.days,
+    hourly: "wave_height,wave_direction,wave_period,wind_wave_height,wind_wave_direction,wind_wave_period," +
+            "swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature"
+  });
+
+  const WEATHER_URL = () => api("https://api.open-meteo.com/v1/forecast", {
+    latitude: CFG.lat, longitude: CFG.lon, timezone: CFG.tz,
+    forecast_days: CFG.days, wind_speed_unit: "kn",
+    hourly: "temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover",
+    daily: "sunrise,sunset"
+  });
+
+  const getJSON = async u => {
+    const r = await fetch(u);
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  };
+
+  function nearest(times, now){
+    let best=0, bd=Infinity;
+    for(let i=0;i<times.length;i++){
+      const d = Math.abs(new Date(times[i]).getTime() - now);
+      if(d<bd){ bd=d; best=i; }
+    }
+    return best;
+  }
+
+  /* ============ COMPARATORE VISIVO PERSONA / ONDA ============ */
+  function drawWave(hs){
+    const svg = $("#waveviz");
+    const W=360, H=220, seabedY=H-6, cx=112;
+    if(hs===null||hs===undefined||Number.isNaN(Number(hs))){
+      svg.innerHTML = '<text x="12" y="24" fill="#8aa6bb" font-size="12">dato non disponibile</text>';
+      return;
+    }
+    const h = Math.max(0, Number(hs));
+    const depth = 1.55;                        // acqua fino al petto di una persona di 1,75 m
+    const s = (H-18) / Math.max(depth + h + 0.28, 3.4);
+    const waterY = seabedY - depth*s;
+    const crestY = waterY - h*s;
+
+    // profilo superficiale (3 bozze), normalizzato perché la cresta raggiunga esattamente hs
+    const shape = x =>
+        0.62*Math.exp(-Math.pow((x-cx)/70,2)) +
+        0.38*Math.exp(-Math.pow((x-(cx-135))/75,2)) +
+        0.30*Math.exp(-Math.pow((x-(cx+150))/80,2));
+
+    const pts=[]; let maxS=0;
+    for(let x=0;x<=W;x+=8){ const v=shape(x); if(v>maxS) maxS=v; pts.push([x,v]); }
+    const surf = pts.map(([x,v]) => [x, waterY - (v/maxS)*h*s]);
+
+    let dPath = "M " + surf[0][0] + " " + surf[0][1].toFixed(1);
+    for(const [x,y] of surf.slice(1)) dPath += " L " + x + " " + y.toFixed(1);
+    dPath += " L " + W + " " + H + " L 0 " + H + " Z";
+
+    const person = [
+      '<circle cx="0" cy="-1.63" r="0.11"/>',
+      '<line x1="0" y1="-1.52" x2="0" y2="-0.95"/>',
+      '<line x1="-0.27" y1="-1.38" x2="0.27" y2="-1.38"/>',
+      '<line x1="0" y1="-0.95" x2="-0.17" y2="0"/>',
+      '<line x1="0" y1="-0.95" x2="0.17" y2="0"/>'
+    ].map(el => el.replace("/>", ' vector-effect="non-scaling-stroke" stroke="#e6f0f7" stroke-width="1.8" fill="none"/>'))
+     .join("");
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3fb6d8" stop-opacity=".45"/>
+          <stop offset="100%" stop-color="#07161f" stop-opacity=".85"/>
+        </linearGradient>
+      </defs>
+      <line x1="0" y1="${seabedY}" x2="${W}" y2="${seabedY}" stroke="#1d3446" stroke-width="2"/>
+      <line x1="0" y1="${waterY}" x2="${W}" y2="${waterY}" stroke="#2b4a60" stroke-width="1" stroke-dasharray="3 4"/>
+      <path d="${dPath}" fill="url(#wg)"/>
+      <line x1="0" y1="${crestY}" x2="${W}" y2="${crestY}" stroke="#3fb6d8" stroke-width="1" stroke-dasharray="5 4" opacity=".8"/>
+      <g transform="translate(${cx},${seabedY}) scale(${s})">${person}</g>
+      <text x="8" y="${H-10}" fill="#4a6b82" font-size="10">fondale</text>
+      <text x="${cx+16}" y="${seabedY-1.55*s}" fill="#8aa6bb" font-size="10">1,75 m</text>
+      <text x="${W-8}" y="${crestY-5}" text-anchor="end" fill="#e6f0f7" font-size="11">onda ${num(h,1)} m</text>
+    `;
+
+    const pct = Math.round(h/1.75*100);
+    const level = h<0.35 ? "alle caviglie" : h<0.7 ? "alle ginocchia" : h<1.1 ? "alla vita"
+                : h<1.45 ? "al petto" : h<1.75 ? "alle spalle" : "sopra la testa";
+    $("#wave-explain").textContent =
+      "Un'onda di " + num(h,1) + " m è circa il " + pct + "% dell'altezza di una persona di 1,75 m: " +
+      "se fosse acqua ferma, arriverebbe " + level + ". Attenzione: è l'altezza significativa, " +
+      "la media del terzo delle onde più alte — le onde singole possono essere molto più alte.";
+  }
+
+  /* ============ RENDER ============ */
+  function render(mar, wea){
+    const now = new Date();
+    const iw = nearest(wea.hourly.time, now);
+    const im = nearest(mar.hourly.time, now);
+
+    const wh = wea.hourly, mh = mar.hourly;
+    const hs   = mh.wave_height ? mh.wave_height[im] : null;
+    const per  = mh.wave_period ? mh.wave_period[im] : null;
+    const wdir = mh.wave_direction ? mh.wave_direction[im] : null;
+    const swh  = mh.swell_wave_height ? mh.swell_wave_height[im] : null;
+    const swp  = mh.swell_wave_period ? mh.swell_wave_period[im] : null;
+    const wwh  = mh.wind_wave_height ? mh.wind_wave_height[im] : null;
+    const sst  = mh.sea_surface_temperature ? mh.sea_surface_temperature[im] : null;
+    const wind = wh.wind_speed_10m[im], gust = wh.wind_gusts_10m[im];
+    const wnd  = wh.wind_direction_10m[im], air = wh.temperature_2m[im];
+    const cloud= wh.cloud_cover ? wh.cloud_cover[im] : null;
+
+    $("#wave-h").textContent = num(hs,1);
+    $("#sea-state").textContent = "Mare " + seaState(hs).replace("mare ","") +
+      " · " + (per!=null ? "periodo " + num(per,1) + " s" : "periodo n/d");
+    $("#updated").textContent = new Date(wea.hourly.time[iw]).toLocaleString("it-IT",
+      {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+    $("#coords").textContent = CFG.lat.toFixed(4) + "° N, " + CFG.lon.toFixed(4) + "° E";
+
+    const cells = [
+      ["Periodo onda", num(per,1) + " s"],
+      ["Direzione onda", dirName(wdir) + " " + arrow(wdir)],
+      ["Swell", num(swh,1) + " m · " + num(swp,1) + " s"],
+      ["Onda di vento", num(wwh,1) + " m"],
+      ["Vento", num(wind,0) + " kn · " + beaufort(wind)],
+      ["Raffiche", num(gust,0) + " kn"],
+      ["Direzione vento", dirName(wnd) + " " + arrow(wnd)],
+      ["Temp. acqua", num(sst,1) + " °C"],
+      ["Temp. aria", num(air,1) + " °C"],
+      ["Nuvolosità", num(cloud,0) + " %"]
+    ];
+    $("#metrics").innerHTML = cells.map(([k,v]) =>
+      '<div class="kv"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>').join("");
+
+    drawWave(hs);
+    renderForecast(mar, wea);
+  }
+
+  function renderForecast(mar, wea){
+    if(!window.Chart) return;
+    const labels = [], waves = [], winds = [];
+    const t = wea.hourly.time;
+    for(let i=0;i<t.length;i+=3){
+      const d = new Date(t[i]);
+      labels.push(d.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"}) + " " +
+                  String(d.getHours()).padStart(2,"0") + "h");
+      waves.push(mar.hourly.wave_height ? mar.hourly.wave_height[i] : null);
+      winds.push(wea.hourly.wind_speed_10m[i]);
+    }
+    new Chart($("#chartForecast"), {
+      type: "line",
+      data: { labels, datasets: [
+        { label:"Onde (m)", data:waves, yAxisID:"y", borderColor:"#3fb6d8",
+          backgroundColor:"rgba(63,182,216,.18)", fill:true, tension:.35, pointRadius:0, borderWidth:2 },
+        { label:"Vento (kn)", data:winds, yAxisID:"y1", borderColor:"#f0b24a",
+          tension:.35, pointRadius:0, borderWidth:1.6 }
+      ]},
+      options: { responsive:true, maintainAspectRatio:false,
+        interaction:{mode:"index",intersect:false},
+        plugins:{ legend:{labels:{boxWidth:12,font:{size:11}}} },
+        scales: {
+          x:{ ticks:{maxTicksLimit:8,maxRotation:0,autoSkip:true,font:{size:10}},
+              grid:{color:"rgba(255,255,255,.05)"} },
+          y:{ title:{display:true,text:"m"}, beginAtZero:true, grid:{color:"rgba(255,255,255,.05)"} },
+          y1:{ position:"right", title:{display:true,text:"kn"}, beginAtZero:true,
+               grid:{drawOnChartArea:false} }
+        }}
+    });
+  }
+
+  async function renderHistory(){
+    let hist = [];
+    try {
+      const r = await fetch("data/history.json", {cache:"no-store"});
+      if(r.ok) hist = await r.json();
+    } catch(e){ /* file non ancora presente */ }
+    if(!Array.isArray(hist) || hist.length === 0){
+      $("#hist-note").textContent =
+        "Storico vuoto: lo script di raccolta non ha ancora salvato giornate. I grafici appariranno " +
+        "automaticamente dopo i primi giorni di raccolta.";
+      return;
+    }
+    $("#hist-note").textContent = hist.length + " giornate archiviate. Valori massimi giornalieri " +
+      "registrati dal modello (non da boe).";
+    if(!window.Chart) return;
+    new Chart($("#chartHistory"), {
+      type: "bar",
+      data: {
+        labels: hist.map(e => (e.date||"").slice(5)),
+        datasets: [
+          { label:"Onde max (m)", data: hist.map(e => e.wave_height_m_max ?? null),
+            backgroundColor:"rgba(63,182,216,.55)", yAxisID:"y", borderRadius:3 },
+          { label:"Vento max (kn)", data: hist.map(e => e.wind_speed_kn_max ?? null),
+            type:"line", borderColor:"#f0b24a", tension:.3, pointRadius:0, yAxisID:"y1", borderWidth:1.6 }
+        ]
+      },
+      options: { responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{labels:{boxWidth:12,font:{size:11}}} },
+        scales: {
+          x:{ ticks:{font:{size:10}}, grid:{display:false} },
+          y:{ title:{display:true,text:"m"}, beginAtZero:true, grid:{color:"rgba(255,255,255,.05)"} },
+          y1:{ position:"right", title:{display:true,text:"kn"}, beginAtZero:true, grid:{drawOnChartArea:false} }
+        }}
+    });
+  }
+
+  /* ============ ASTRONOMIA ============ */
+  function moonPhase(date){
+    const synodic = 29.530588853;
+    const ref = Date.UTC(2000,0,6,18,14);          // luna nuova di riferimento
+    const days = (date.getTime() - ref) / 86400000;
+    const phase = (((days / synodic) % 1) + 1) % 1;
+    const illum = (1 - Math.cos(2*Math.PI*phase)) / 2;
+    const names = ["Luna nuova","Luna crescente","Primo quarto","Gibbosa crescente",
+                   "Luna piena","Gibbosa calante","Ultimo quarto","Luna calante"];
+    const idx = Math.round(phase*8) % 8;
+    return { name: names[idx], illum };
+  }
+
+  function renderAstro(wea){
+    const sr = wea.daily && wea.daily.sunrise ? wea.daily.sunrise[0] : null;
+    const ss = wea.daily && wea.daily.sunset ? wea.daily.sunset[0] : null;
+    const hm = iso => iso ? new Date(iso).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}) : "—";
+    const m = moonPhase(new Date());
+    let dayLen = "—";
+    if(sr && ss){
+      const mins = Math.round((new Date(ss) - new Date(sr))/60000);
+      dayLen = Math.floor(mins/60) + "h " + String(mins%60).padStart(2,"0") + "m";
+    }
+    const cells = [
+      ["Alba", hm(sr)], ["Tramonto", hm(ss)], ["Luce del giorno", dayLen],
+      ["Fase lunare", m.name], ["Illuminazione", num(m.illum*100,0) + " %"]
+    ];
+    $("#astro").innerHTML = cells.map(([k,v]) =>
+      '<div class="kv"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>').join("");
+  }
+
+  window.addEventListener("load", async function(){
+    if(window.Chart){
+      Chart.defaults.color = "#8aa6bb";
+      Chart.defaults.font.family = "system-ui,sans-serif";
+    }
+    try {
+      const [mar, wea] = await Promise.all([ getJSON(MARINE_URL()), getJSON(WEATHER_URL()) ]);
+      render(mar, wea);
+      renderAstro(wea);
+    } catch(e){
+      $("#updated").textContent = "errore nel caricamento (" + e.message + ")";
+      $("#sea-state").textContent = "Dati non disponibili: riprova tra poco o controlla la connessione.";
+    }
+    renderHistory();
+  });
+})();
+</script>
+</body>
+</html>
