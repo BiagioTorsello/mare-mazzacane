@@ -43,7 +43,7 @@
   },
   {
     "date": "2026-12-23",
-    "fetched_at": "2026-12-23T13:14:23+00:00",
+    "fetched_at": "2026-12-23T22:38:14+00:00",
     "source": "open-meteo-model",
     "lat": 39.889038,
     "lon": 18.398978,
@@ -53,11 +53,11 @@
     "swell_height_m_max": 0.86,
     "sea_surface_temperature_c": 15.7,
     "wind_speed_kn_max": 12.0,
-    "wind_gust_kn_max": 24.0
+    "wind_gust_kn_max": 23.0
   },
   {
     "date": "2026-12-24",
-    "fetched_at": "2026-12-23T13:14:23+00:00",
+    "fetched_at": "2026-12-23T22:38:14+00:00",
     "source": "open-meteo-model",
     "lat": 39.889038,
     "lon": 18.398978,
@@ -71,7 +71,7 @@
   },
   {
     "date": "2026-12-25",
-    "fetched_at": "2026-12-23T13:14:23+00:00",
+    "fetched_at": "2026-12-23T22:38:14+00:00",
     "source": "open-meteo-model",
     "lat": 39.889038,
     "lon": 18.398978,
@@ -80,12 +80,12 @@
     "wave_period_s_max": 4.3,
     "swell_height_m_max": 0.56,
     "sea_surface_temperature_c": 15.5,
-    "wind_speed_kn_max": 15.0,
-    "wind_gust_kn_max": 28.0
+    "wind_speed_kn_max": 16.0,
+    "wind_gust_kn_max": 29.0
   },
   {
     "date": "2026-12-26",
-    "fetched_at": "2026-12-23T13:14:23+00:00",
+    "fetched_at": "2026-12-23T22:38:14+00:00",
     "source": "open-meteo-model",
     "lat": 39.889038,
     "lon": 18.398978,
@@ -94,12 +94,12 @@
     "wave_period_s_max": 4.6,
     "swell_height_m_max": 0.48,
     "sea_surface_temperature_c": 15.3,
-    "wind_speed_kn_max": 17.0,
-    "wind_gust_kn_max": 31.0
+    "wind_speed_kn_max": 16.0,
+    "wind_gust_kn_max": 29.0
   },
   {
     "date": "2026-12-27",
-    "fetched_at": "2026-12-23T13:14:23+00:00",
+    "fetched_at": "2026-12-23T22:38:14+00:00",
     "source": "open-meteo-model",
     "lat": 39.889038,
     "lon": 18.398978,
@@ -108,12 +108,12 @@
     "wave_period_s_max": 4.5,
     "swell_height_m_max": 0.52,
     "sea_surface_temperature_c": 15.3,
-    "wind_speed_kn_max": 14.0,
-    "wind_gust_kn_max": 26.0
+    "wind_speed_kn_max": 12.0,
+    "wind_gust_kn_max": 22.0
   },
   {
     "date": "2026-12-28",
-    "fetched_at": "2026-12-23T13:14:23+00:00",
+    "fetched_at": "2026-12-23T22:38:14+00:00",
     "source": "open-meteo-model",
     "lat": 39.889038,
     "lon": 18.398978,
@@ -122,12 +122,12 @@
     "wave_period_s_max": 3.4,
     "swell_height_m_max": 0.32,
     "sea_surface_temperature_c": 15.4,
-    "wind_speed_kn_max": 10.0,
-    "wind_gust_kn_max": 21.0
+    "wind_speed_kn_max": 8.0,
+    "wind_gust_kn_max": 16.0
   },
   {
     "date": "2026-12-29",
-    "fetched_at": "2026-12-23T13:14:23+00:00",
+    "fetched_at": "2026-12-23T22:38:14+00:00",
     "source": "open-meteo-model",
     "lat": 39.889038,
     "lon": 18.398978,
@@ -136,7 +136,7 @@
     "wave_period_s_max": 3.1,
     "swell_height_m_max": 0.16,
     "sea_surface_temperature_c": 15.3,
-    "wind_speed_kn_max": 5.0,
-    "wind_gust_kn_max": 10.0
+    "wind_speed_kn_max": 7.0,
+    "wind_gust_kn_max": 13.0
   }
 ]
