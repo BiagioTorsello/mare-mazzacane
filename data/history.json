@@ -155,7 +155,7 @@
   },
   {
     "date": "2026-12-31",
-    "fetched_at": "2026-12-30T13:46:51+00:00",
+    "fetched_at": "2026-12-30T23:20:34+00:00",
     "source": "open-meteo-model",
     "lat": 39.889038,
     "lon": 18.398978,
@@ -169,7 +169,7 @@
   },
   {
     "date": "2027-01-01",
-    "fetched_at": "2026-12-30T13:46:51+00:00",
+    "fetched_at": "2026-12-30T23:20:34+00:00",
     "source": "open-meteo-model",
     "lat": 39.889038,
     "lon": 18.398978,
@@ -183,7 +183,7 @@
   },
   {
     "date": "2027-01-02",
-    "fetched_at": "2026-12-30T13:46:51+00:00",
+    "fetched_at": "2026-12-30T23:20:34+00:00",
     "source": "open-meteo-model",
     "lat": 39.889038,
     "lon": 18.398978,
@@ -193,11 +193,11 @@
     "swell_height_m_max": 0.66,
     "sea_surface_temperature_c": 15.2,
     "wind_speed_kn_max": 17.0,
-    "wind_gust_kn_max": 33.0
+    "wind_gust_kn_max": 32.0
   },
   {
     "date": "2027-01-03",
-    "fetched_at": "2026-12-30T13:46:51+00:00",
+    "fetched_at": "2026-12-30T23:20:34+00:00",
     "source": "open-meteo-model",
     "lat": 39.889038,
     "lon": 18.398978,
@@ -207,11 +207,11 @@
     "swell_height_m_max": 1.1,
     "sea_surface_temperature_c": 15.2,
     "wind_speed_kn_max": 18.0,
-    "wind_gust_kn_max": 33.0
+    "wind_gust_kn_max": 36.0
   },
   {
     "date": "2027-01-04",
-    "fetched_at": "2026-12-30T13:46:51+00:00",
+    "fetched_at": "2026-12-30T23:20:34+00:00",
     "source": "open-meteo-model",
     "lat": 39.889038,
     "lon": 18.398978,
@@ -220,12 +220,12 @@
     "wave_period_s_max": 6.8,
     "swell_height_m_max": 1.68,
     "sea_surface_temperature_c": 15.1,
-    "wind_speed_kn_max": 20.0,
-    "wind_gust_kn_max": 37.0
+    "wind_speed_kn_max": 15.0,
+    "wind_gust_kn_max": 26.0
   },
   {
     "date": "2027-01-05",
-    "fetched_at": "2026-12-30T13:46:51+00:00",
+    "fetched_at": "2026-12-30T23:20:34+00:00",
     "source": "open-meteo-model",
     "lat": 39.889038,
     "lon": 18.398978,
@@ -235,6 +235,20 @@
     "swell_height_m_max": 0.8,
     "sea_surface_temperature_c": 15.2,
     "wind_speed_kn_max": 18.0,
-    "wind_gust_kn_max": 32.0
+    "wind_gust_kn_max": 30.0
+  },
+  {
+    "date": "2027-01-06",
+    "fetched_at": "2026-12-30T23:20:34+00:00",
+    "source": "open-meteo-model",
+    "lat": 39.889038,
+    "lon": 18.398978,
+    "wave_height_m_max": 0.96,
+    "wave_direction_deg_at_max": 344.0,
+    "wave_period_s_max": 4.7,
+    "swell_height_m_max": 0.46,
+    "sea_surface_temperature_c": 15.2,
+    "wind_speed_kn_max": 17.0,
+    "wind_gust_kn_max": 29.0
   }
 ]
